@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(md-tree explode:*)",
+      "Bash(where md-tree)",
+      "Bash(npx @kayvan/markdown-tree-parser:*)",
+      "Bash(mkdir:*)",
+      "Bash(for file in docs/stories/*.md)",
+      "Bash(do echo \"=== $file ===\")",
+      "Bash(done)",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -File:*)",
+      "Bash(git init:*)",
+      "Bash(python -m venv:*)",
+      "Bash(venv/Scripts/pip install:*)",
+      "Bash(npx create-next-app:*)",
+      "Bash(npx create-next-app@latest)",
+      "Bash(npm init:*)",
+      "Bash(venv/Scripts/python:*)",
+      "Bash(npm run dev:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
