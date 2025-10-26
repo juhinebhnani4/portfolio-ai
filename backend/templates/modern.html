@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ portfolio.contact.get('name', 'Portfolio') }} - {{ portfolio.about|truncate(150, true, '') if portfolio.about else '' }}">
+    <meta name="author" content="{{ portfolio.contact.get('name', 'Portfolio') }}">
+    <title>{{ portfolio.contact.get('name', 'Portfolio') }} - Portfolio</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Modern Tech Portfolio Template - Inline Styles */
+
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #2563EB;
+            --accent-purple: #8B5CF6;
+            --dark-text: #0F172A;
+            --gray-text: #64748B;
+            --light-gray-bg: #F8FAFC;
+            --white: #FFFFFF;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background: var(--white);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--accent-purple);
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            font-weight: 500;
+            color: var(--dark-text);
+        }
+
+        nav a:hover {
+            color: var(--primary-blue);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 50%, var(--white) 100%);
+            padding: 6rem 2rem;
+            text-align: center;
+            color: var(--white);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero .title {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+
+        .hero .intro {
+            max-width: 700px;
+            margin: 1.5rem auto;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--white);
+            color: var(--primary-blue);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--white);
+            border: 2px solid var(--white);
+        }
+
+        .btn-secondary:hover {
+            background: var(--white);
+            color: var(--primary-blue);
+        }
+
+        /* Section Base Styles */
+        section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--dark-text);
+        }
+
+        /* About Section */
+        .about {
+            background: var(--light-gray-bg);
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .about-bio {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--gray-text);
+        }
+
+        .about-bio p {
+            margin-bottom: 1rem;
+        }
+
+        .about-sidebar {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .about-sidebar h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-blue);
+        }
+
+        /* Skills Badges */
+        .skills-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: var(--primary-blue);
+            color: var(--white);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Projects Section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .project-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .project-content {
+            padding: 1.5rem;
+        }
+
+        .project-content h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            color: var(--dark-text);
+        }
+
+        .project-content p {
+            color: var(--gray-text);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-badge {
+            padding: 0.25rem 0.75rem;
+            background: var(--light-gray-bg);
+            color: var(--gray-text);
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .project-links a {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Skills Section */
+        .skills-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .skill-category {
+            background: var(--light-gray-bg);
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .skill-category h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-blue);
+        }
+
+        .skill-category ul {
+            list-style: none;
+        }
+
+        .skill-category li {
+            padding: 0.5rem 0;
+            color: var(--gray-text);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .skill-category li:before {
+            content: "▪";
+            position: absolute;
+            left: 0;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+
+        /* Experience Section */
+        .experience {
+            background: var(--light-gray-bg);
+        }
+
+        .experience-timeline {
+            max-width: 900px;
+            margin: 2rem auto;
+        }
+
+        .experience-item {
+            background: var(--white);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-blue);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .experience-header h3 {
+            font-size: 1.4rem;
+            color: var(--dark-text);
+        }
+
+        .experience-company {
+            font-weight: 600;
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+        }
+
+        .experience-dates {
+            color: var(--gray-text);
+            font-size: 0.95rem;
+        }
+
+        .experience-item ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .experience-item li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--gray-text);
+            line-height: 1.6;
+        }
+
+        .experience-item li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        /* Contact Section */
+        .contact {
+            text-align: center;
+            background: linear-gradient(135deg, var(--light-gray-bg), var(--white));
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            font-weight: 600;
+        }
+
+        .contact-link:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-text);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem;
+        }
+
+        footer p {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            nav ul {
+                gap: 1rem;
+            }
+
+            .hero {
+                padding: 4rem 1.5rem;
+            }
+
+            section {
+                padding: 3rem 1.5rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-header {
+                flex-direction: column;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            nav, .hero-buttons, .contact-link {
+                display: none;
+            }
+
+            body {
+                font-size: 12pt;
+            }
+
+            section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <h1>{{ portfolio.contact.get('name', 'Professional Portfolio') }}</h1>
+        <p class="title">{{ portfolio.contact.get('title', 'Professional') }}</p>
+        <p class="intro">{{ portfolio.about|truncate(250, true, '...') if portfolio.about else 'Welcome to my portfolio' }}</p>
+        <div class="hero-buttons">
+            <a href="#projects" class="btn btn-primary">View Projects</a>
+            <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <h2>About Me</h2>
+        <div class="about-content">
+            <div class="about-bio">
+                <p>{{ portfolio.about }}</p>
+            </div>
+            <div class="about-sidebar">
+                <h3>Quick Facts</h3>
+                <p><strong>Email:</strong> {{ portfolio.contact.email }}</p>
+                {% if portfolio.contact.phone %}
+                <p><strong>Phone:</strong> {{ portfolio.contact.phone }}</p>
+                {% endif %}
+                {% if portfolio.contact.location %}
+                <p><strong>Location:</strong> {{ portfolio.contact.location }}</p>
+                {% endif %}
+
+                {% if portfolio.skills %}
+                <h3 style="margin-top: 1.5rem;">Top Skills</h3>
+                <div class="skills-badges">
+                    {% for skill in portfolio.skills %}
+                    {% if loop.index <= 8 %}
+                    <span class="badge">{{ skill }}</span>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="projects">
+        <h2>Featured Projects</h2>
+        <div class="projects-grid">
+            {% if portfolio.projects %}
+                {% for project in portfolio.projects %}
+                <div class="project-card">
+                    <div class="project-image">
+                        {{ project.title[0] }}
+                    </div>
+                    <div class="project-content">
+                        <h3>{{ project.title }}</h3>
+                        <p>{{ project.description }}</p>
+                        {% if project.technologies %}
+                        <div class="project-tech">
+                            {% for tech in project.technologies %}
+                            {% if loop.index <= 5 %}
+                            <span class="tech-badge">{{ tech }}</span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="project-links">
+                            {% if project.url %}
+                            <a href="{{ project.url }}" target="_blank">View Project →</a>
+                            {% endif %}
+                            {% if project.github %}
+                            <a href="{{ project.github }}" target="_blank">GitHub →</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No projects available.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="skills">
+        <h2>Skills & Expertise</h2>
+        {% if portfolio.skills %}
+        <div class="skills-categories">
+            <div class="skill-category">
+                <h3>Technical Skills</h3>
+                <ul>
+                    {% for skill in portfolio.skills %}
+                    <li>{{ skill }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--gray-text);">Skills information not available.</p>
+        {% endif %}
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="experience">
+        <h2>Professional Experience</h2>
+        <div class="experience-timeline">
+            {% if portfolio.experience %}
+                {% for job in portfolio.experience %}
+                <div class="experience-item">
+                    <div class="experience-header">
+                        <div>
+                            <h3>{{ job.title }}</h3>
+                            <p class="experience-company">{{ job.company }}</p>
+                        </div>
+                        <p class="experience-dates">
+                            {{ job.start_date }} - {{ job.end_date if job.end_date else 'Present' }}
+                        </p>
+                    </div>
+                    {% if job.description %}
+                    <p style="color: var(--gray-text); margin-bottom: 1rem;">{{ job.description }}</p>
+                    {% endif %}
+                    {% if job.achievements %}
+                    <ul>
+                        {% for achievement in job.achievements %}
+                        {% if loop.index <= 4 %}
+                        <li>{{ achievement }}</li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--gray-text);">Experience information not available.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <h2>Get In Touch</h2>
+        <p style="margin-bottom: 2rem; color: var(--gray-text);">I'd love to hear from you! Feel free to reach out through any of these channels.</p>
+        <div class="contact-info">
+            <a href="mailto:{{ portfolio.contact.email }}" class="contact-link">
+                📧 Email
+            </a>
+            {% if portfolio.contact.linkedin %}
+            <a href="{{ portfolio.contact.linkedin }}" target="_blank" class="contact-link">
+                💼 LinkedIn
+            </a>
+            {% endif %}
+            {% if portfolio.contact.github %}
+            <a href="{{ portfolio.contact.github }}" target="_blank" class="contact-link">
+                🐙 GitHub
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; {{ portfolio.contact.get('name', 'Portfolio') }} | Generated with Portfolio AI</p>
+    </footer>
+</body>
+</html>

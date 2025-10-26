@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ portfolio.contact.name }} - {{ portfolio.about[:150] }}">
+    <meta name="author" content="{{ portfolio.contact.name }}">
+    <title>{{ portfolio.contact.name }}</title>
+
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Minimalist Monochrome Portfolio Template */
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0F172A;
+            --white: #FFFFFF;
+            --gray: #64748B;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--black);
+            background: var(--white);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--gray);
+            margin-bottom: 3rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--black);
+        }
+
+        a {
+            color: var(--black);
+            text-decoration: none;
+            border-bottom: 1px solid var(--black);
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: var(--gray);
+            border-bottom-color: var(--gray);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 4rem;
+        }
+
+        /* Work/Projects List */
+        .work-item {
+            margin-bottom: 2.5rem;
+            padding-bottom: 2.5rem;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .work-item:last-child {
+            border-bottom: none;
+        }
+
+        .work-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .work-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .work-year {
+            font-size: 0.95rem;
+            color: var(--gray);
+        }
+
+        .work-description {
+            color: var(--gray);
+            margin-bottom: 0.75rem;
+        }
+
+        .work-link {
+            font-size: 0.95rem;
+        }
+
+        /* Skills Tags */
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .skill-tag {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* Contact */
+        .contact-list {
+            margin-top: 1.5rem;
+        }
+
+        .contact-list li {
+            margin-bottom: 0.75rem;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 6rem;
+            padding-top: 2rem;
+            border-top: 1px solid #E5E7EB;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 3rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h3 {
+                font-size: 1.3rem;
+                margin-top: 3rem;
+            }
+
+            .work-header {
+                flex-direction: column;
+                align-items: start;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                padding: 1rem;
+                max-width: 100%;
+            }
+
+            a {
+                color: var(--black);
+                border-bottom: none;
+            }
+
+            footer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>{{ portfolio.contact.name }}</h1>
+        <h2>{{ portfolio.contact.get('title', '') }}</h2>
+    </header>
+
+    <!-- About -->
+    <section id="about">
+        <p>{{ portfolio.about }}</p>
+    </section>
+
+    <!-- Work/Projects -->
+    {% if portfolio.projects %}
+    <section id="work">
+        <h3>Work</h3>
+        {% for project in portfolio.projects %}
+        <div class="work-item">
+            <div class="work-header">
+                <span class="work-title">{{ project.title }}</span>
+                <span class="work-year">{{ project.year if project.year else '2024' }}</span>
+            </div>
+            <p class="work-description">{{ project.description }}</p>
+            {% if project.url %}
+            <a href="{{ project.url }}" class="work-link" target="_blank">View Project</a>
+            {% elif project.github %}
+            <a href="{{ project.github }}" class="work-link" target="_blank">View on GitHub</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- Experience -->
+    {% if portfolio.experience %}
+    <section id="experience">
+        <h3>Experience</h3>
+        {% for job in portfolio.experience %}
+        <div class="work-item">
+            <div class="work-header">
+                <span class="work-title">{{ job.title }} at {{ job.company }}</span>
+                <span class="work-year">{{ job.start_date }} - {{ job.end_date if job.end_date else 'Present' }}</span>
+            </div>
+            {% if job.description %}
+            <p class="work-description">{{ job.description }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- Skills -->
+    {% if portfolio.skills %}
+    <section id="skills">
+        <h3>Skills</h3>
+        <ul class="skills-list">
+            {% for skill in portfolio.skills %}
+            <li class="skill-tag">{{ skill }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <!-- Contact -->
+    <section id="contact">
+        <h3>Contact</h3>
+        <ul class="contact-list">
+            <li><a href="mailto:{{ portfolio.contact.email }}">{{ portfolio.contact.email }}</a></li>
+            {% if portfolio.contact.linkedin %}
+            <li><a href="{{ portfolio.contact.linkedin }}" target="_blank">LinkedIn</a></li>
+            {% endif %}
+            {% if portfolio.contact.github %}
+            <li><a href="{{ portfolio.contact.github }}" target="_blank">GitHub</a></li>
+            {% endif %}
+        </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>{{ portfolio.contact.name }}</p>
+    </footer>
+</body>
+</html>

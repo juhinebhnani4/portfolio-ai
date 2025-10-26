@@ -1,0 +1,196 @@
+schema: 1
+story: '1.5'
+story_title: 'Create Portfolio Builder Backend API Endpoint'
+gate: PASS
+status_reason: 'All P0 and P1 issues resolved. Implementation includes comprehensive tests, transactional cleanup, rate limiting, and filename sanitization. Ready for production.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2025-10-26T14:30:00Z'
+previous_gate: 'CONCERNS (2025-10-26T13:55:00Z)'
+
+top_issues:
+  - severity: high
+    category: testing
+    issue: 'No automated tests for API endpoint (AC 10 relies on manual testing only)'
+    refs: ['backend/main.py:134-340']
+    suggested_owner: dev
+    impact: 'Cannot verify regressions, difficult to refactor safely, manual testing is time-consuming and error-prone'
+    status: RESOLVED
+    resolution: 'Created comprehensive test suite with 13 passing tests in backend/tests/test_api_portfolio.py'
+    resolved_date: '2025-10-26T14:30:00Z'
+
+  - severity: medium
+    category: security
+    issue: 'No rate limiting on file upload endpoint - vulnerable to DoS attacks'
+    refs: ['backend/main.py:135']
+    suggested_owner: dev
+    impact: 'Attackers could spam endpoint with large files, exhausting resources and Claude API quota'
+    status: RESOLVED
+    resolution: 'Implemented slowapi rate limiter (10 req/min per IP) at backend/main.py:135'
+    resolved_date: '2025-10-26T14:30:00Z'
+
+  - severity: medium
+    category: reliability
+    issue: 'No cleanup if database operations fail after file upload - orphaned files in storage'
+    refs: ['backend/main.py:232-325']
+    suggested_owner: dev
+    impact: 'Failed operations leave files in Supabase Storage without metadata, wasting storage quota'
+    status: RESOLVED
+    resolution: 'Added transactional cleanup at all failure points (metadata, parse, AI, portfolio save)'
+    resolved_date: '2025-10-26T14:30:00Z'
+
+  - severity: medium
+    category: security
+    issue: 'Filename sanitization missing - potential log injection'
+    refs: ['backend/main.py:236']
+    suggested_owner: dev
+    impact: 'Original filename used without sanitization could enable log injection'
+    status: RESOLVED
+    resolution: 'Created sanitize_filename() function and applied to all filename usage'
+    resolved_date: '2025-10-26T14:30:00Z'
+
+  - severity: low
+    category: maintainability
+    issue: 'Magic numbers in validation (5MB) should be moved to environment config'
+    refs: ['backend/main.py:106']
+    suggested_owner: dev
+    impact: 'Configuration changes require code deployment instead of env var updates'
+    status: DEFERRED
+    resolution: 'Deferred to P2 - acceptable for MVP, will address in future iteration'
+
+waiver:
+  active: false
+
+quality_score: 90
+expires: '2025-11-09T14:30:00Z'
+
+fixes_applied:
+  - date: '2025-10-26T14:30:00Z'
+    developer: 'James (Developer Agent)'
+    summary: 'Addressed all P0 and P1 issues from initial QA review'
+    issues_resolved: [1, 2, 3, 4]
+
+evidence:
+  tests_reviewed: 13
+  tests_passing: 13
+  risks_identified: 5
+  risks_resolved: 4
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: |
+      - ✓ File validation using magic bytes
+      - ✓ File size limits enforced (5MB)
+      - ✓ MIME type validation
+      - ✓ Rate limiting implemented (10 req/min)
+      - ✓ Filename sanitization implemented
+      - Note: No authentication (intentional for MVP)
+
+  performance:
+    status: PASS
+    notes: |
+      - ✓ Async/await used correctly
+      - ✓ Database indexes present
+      - ✓ 30-second target achievable
+
+  reliability:
+    status: PASS
+    notes: |
+      - ✓ Comprehensive error handling
+      - ✓ Transactional cleanup prevents orphaned files
+      - ✓ Temp file cleanup with error handling
+      - ✓ Appropriate HTTP status codes
+
+  maintainability:
+    status: PASS
+    notes: |
+      - ✓ Clean code structure
+      - ✓ Comprehensive test coverage
+      - ✓ Clear separation of concerns
+
+recommendations:
+  immediate: []  # All immediate items resolved
+
+  future:
+    - action: 'Move MAX_FILE_SIZE to environment variable'
+      refs: ['backend/main.py:106']
+      rationale: 'Allow configuration without code changes'
+      priority: P2
+
+    - action: 'Add structured logging'
+      refs: ['backend/main.py:134-340']
+      rationale: 'Enable better observability and troubleshooting'
+      priority: P2
+
+    - action: 'Refactor endpoint into smaller functions'
+      refs: ['backend/main.py:134-340']
+      rationale: 'Improve testability and readability'
+      priority: P3
+
+    - action: 'Add retry logic for transient failures'
+      refs: ['backend/main.py:218-310']
+      rationale: 'Improve reliability for network/service hiccups'
+      priority: P3
+
+requirements_traceability:
+  - ac: 1
+    status: PASS
+    validation: 'Given a client, When POST /api/portfolio/generate with multipart/form-data, Then endpoint accepts file and template_style'
+    evidence: 'Manual and automated tests pass'
+    tests: ['test_valid_pdf_upload_minimal_template', 'test_valid_docx_upload_modern_template']
+
+  - ac: 2
+    status: PASS
+    validation: 'Given invalid file, When uploaded, Then returns 400 for wrong type or 413 for oversized'
+    evidence: 'Automated tests verify validation'
+    tests: ['test_invalid_file_type_txt', 'test_file_too_large', 'test_file_extension_validation']
+
+  - ac: 3
+    status: PASS
+    validation: 'Given valid file, When uploaded, Then saved to resume-uploads bucket with UUID filename'
+    evidence: 'Code review + tests verify storage upload'
+    tests: ['test_valid_pdf_upload_minimal_template']
+
+  - ac: 4
+    status: PASS
+    validation: 'Given uploaded file, When parsed, Then returns structured resume data'
+    evidence: 'Integration tests verify parsing flow'
+    tests: ['test_valid_pdf_upload_minimal_template', 'test_parser_failure_returns_400']
+
+  - ac: 5
+    status: PASS
+    validation: 'Given resume data, When AI service called, Then returns portfolio content'
+    evidence: 'Tests verify AI service integration'
+    tests: ['test_valid_pdf_upload_minimal_template', 'test_ai_service_failure_returns_500']
+
+  - ac: 6
+    status: PASS
+    validation: 'Given portfolio content, When saved, Then portfolios table has complete data'
+    evidence: 'Tests verify database persistence'
+    tests: ['test_valid_pdf_upload_minimal_template', 'test_database_failure_returns_500']
+
+  - ac: 7
+    status: PASS
+    validation: 'Given successful generation, When response returned, Then includes all required fields'
+    evidence: 'Tests verify response structure'
+    tests: ['test_success_response_structure']
+
+  - ac: 8
+    status: PASS
+    validation: 'Given various errors, When they occur, Then appropriate status codes returned'
+    evidence: 'Comprehensive error handling tests'
+    tests: ['test_invalid_template_style', 'test_file_too_large', 'test_parser_failure_returns_400', 'test_ai_service_failure_returns_500', 'test_database_failure_returns_500']
+
+  - ac: 9
+    status: PASS
+    validation: 'Given Swagger docs, When accessed at /docs, Then endpoint visible'
+    evidence: 'Swagger UI tested manually'
+
+  - ac: 10
+    status: PASS
+    validation: 'Given manual testing, When testing end-to-end, Then flow completes'
+    evidence: 'Manual tests + 13 automated integration tests'
+    tests: ['All 13 tests in test_api_portfolio.py']

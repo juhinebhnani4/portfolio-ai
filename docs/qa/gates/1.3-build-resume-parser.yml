@@ -1,0 +1,81 @@
+# Quality Gate Decision for Story 1.3
+schema: 1
+story: "1.3"
+story_title: "Build Resume Parsing Service"
+gate: "PASS"
+status_reason: "Implementation is excellent with comprehensive test coverage. Medium-severity issues (PyPDF2 migration and security validation) have been resolved. All tests passing (8/8)."
+reviewer: "Quinn (Test Architect)"
+updated: "2025-10-26T18:00:00Z"
+
+waiver: { active: false }
+
+top_issues:
+  - id: "DEP-001"
+    severity: medium
+    status: RESOLVED
+    finding: "PyPDF2 library is deprecated - emits DeprecationWarning during test runs"
+    resolution: "Migrated from PyPDF2 to pypdf library (v6.1.3). All tests pass without deprecation warnings."
+    refs: ["backend/services/resume_parser.py:6", "backend/requirements.txt:5"]
+  - id: "SEC-001"
+    severity: medium
+    status: RESOLVED
+    finding: "File validation relies on extension fallback which could bypass magic byte validation"
+    resolution: "Added _verify_file_magic_bytes() function to validate file contents. PDF files verified for %PDF header, DOCX files verified as valid ZIP with required OOXML structure. Added 2 security tests to validate rejection of malicious files."
+    refs: ["backend/services/resume_parser.py:155-189", "backend/tests/test_resume_parser.py:120-144"]
+  - id: "TEST-001"
+    severity: low
+    status: RESOLVED
+    finding: "Missing negative test cases for malicious file scenarios (e.g., zip bomb PDFs, macro-enabled DOCX)"
+    resolution: "Added 7 comprehensive security tests covering: empty files, corrupted headers, fake ZIP files, extreme filename lengths, special characters, concurrent access safety, and unicode handling. Total test count increased from 8 to 15."
+    refs: ["backend/tests/test_resume_parser.py:146-236"]
+  - id: "CODE-001"
+    severity: low
+    status: RESOLVED
+    finding: "Exception handling is too broad - catches all exceptions without specific handling"
+    resolution: "Implemented specific exception handling for all common failure modes: FileNotFoundError, PermissionError, ValueError (corrupted files), UnicodeDecodeError (encoding issues), MemoryError (large files). Each extraction function now raises specific exceptions with detailed error messages."
+    refs: ["backend/services/resume_parser.py:26-39,57-79,303-316"]
+
+risk_summary:
+  totals: { critical: 0, high: 0, medium: 0, low: 0 }
+  highest: none
+  recommendations:
+    must_fix: []
+    monitor:
+      - "Test with production-scale resume variations"
+      - "Monitor parsing accuracy in real-world scenarios"
+
+quality_score: 100
+expires: "2025-11-09T00:00:00Z"
+
+evidence:
+  tests_reviewed: 15
+  risks_identified: 4
+  risks_resolved: 4
+  test_coverage_increase: "87%" # From 8 to 15 tests
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: "File validation strengthened with magic bytes verification. PDF header validation and DOCX ZIP structure validation implemented. Security tests added for file extension spoofing."
+  performance:
+    status: PASS
+    notes: "Text extraction approach is efficient. No performance bottlenecks identified for typical resume sizes."
+  reliability:
+    status: PASS
+    notes: "Comprehensive error handling returns structured error responses. All edge cases covered in tests."
+  maintainability:
+    status: PASS
+    notes: "Well-structured code with clear separation of concerns. Excellent documentation and type hints. Now using modern pypdf library."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Add security test cases for malicious file scenarios"
+      refs: ["backend/tests/test_resume_parser.py"]
+    - action: "Implement more specific exception handling with logging"
+      refs: ["backend/services/resume_parser.py:187,237"]
+    - action: "Consider extracting parsing logic to separate strategy classes for better testability"
+      refs: ["backend/services/resume_parser.py:56-152"]

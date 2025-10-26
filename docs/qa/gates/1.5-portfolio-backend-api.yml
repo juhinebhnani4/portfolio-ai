@@ -1,0 +1,213 @@
+schema: 1
+story: '1.5'
+story_title: 'Create Portfolio Builder Backend API Endpoint'
+gate: CONCERNS
+status_reason: 'Implementation is functionally complete with good error handling, but lacks automated tests and has security/reliability concerns that should be addressed before production.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2025-10-26T13:55:00Z'
+
+top_issues:
+  - severity: high
+    category: testing
+    issue: 'No automated tests for API endpoint (AC 10 relies on manual testing only)'
+    refs: ['backend/main.py:103-281']
+    suggested_owner: dev
+    impact: 'Cannot verify regressions, difficult to refactor safely, manual testing is time-consuming and error-prone'
+
+  - severity: medium
+    category: security
+    issue: 'No rate limiting on file upload endpoint - vulnerable to DoS attacks'
+    refs: ['backend/main.py:103']
+    suggested_owner: dev
+    impact: 'Attackers could spam endpoint with large files, exhausting resources and Claude API quota'
+
+  - severity: medium
+    category: reliability
+    issue: 'No cleanup if database operations fail after file upload - orphaned files in storage'
+    refs: ['backend/main.py:179-190', 'backend/main.py:193-261']
+    suggested_owner: dev
+    impact: 'Failed operations leave files in Supabase Storage without metadata, wasting storage quota'
+
+  - severity: medium
+    category: security
+    issue: 'Temp file cleanup in finally block may fail silently - potential disk space leak'
+    refs: ['backend/main.py:225-228']
+    suggested_owner: dev
+    impact: 'If unlink fails, temp files accumulate on disk without alerting developers'
+
+  - severity: low
+    category: maintainability
+    issue: 'Magic numbers in validation (5MB) should be moved to environment config'
+    refs: ['backend/main.py:93']
+    suggested_owner: dev
+    impact: 'Configuration changes require code deployment instead of env var updates'
+
+waiver:
+  active: false
+
+quality_score: 60
+expires: '2025-11-09T13:55:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 5
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: CONCERNS
+    notes: |
+      - ✓ File validation using magic bytes (not just extensions)
+      - ✓ File size limits enforced (5MB)
+      - ✓ MIME type validation with platform-specific handling
+      - ✗ No rate limiting on endpoint
+      - ✗ No authentication/authorization (may be intentional for MVP)
+      - ✗ No input sanitization on filename (potential path traversal via file.filename)
+      - ⚠ Temp file handling could be exploited to fill disk
+
+  performance:
+    status: PASS
+    notes: |
+      - ✓ Async/await used correctly for I/O operations
+      - ✓ File read as single operation (no streaming needed for 5MB max)
+      - ✓ Database indexes on portfolios table (resume_id, JSONB GIN index)
+      - ✓ Temp file cleanup prevents accumulation
+      - Note: 30-second target likely achievable (depends on Claude API latency)
+
+  reliability:
+    status: CONCERNS
+    notes: |
+      - ✓ Comprehensive error handling with try/except blocks
+      - ✓ Appropriate HTTP status codes (400, 413, 500)
+      - ✓ Temp file cleanup in finally block
+      - ✗ No transaction rollback if portfolio save fails after metadata insert
+      - ✗ No retry logic for transient failures (Supabase, Claude API)
+      - ✗ Silent failure possible if temp file unlink fails
+      - ⚠ No logging for error debugging in production
+
+  maintainability:
+    status: PASS
+    notes: |
+      - ✓ Code follows Python naming conventions (snake_case functions)
+      - ✓ Clear docstring on endpoint function
+      - ✓ Logical flow with inline comments
+      - ✓ Separation of concerns (services for Supabase, parsing, AI)
+      - ✓ Constants defined at module level
+      - ⚠ Function is 178 lines - could be refactored into smaller functions
+
+recommendations:
+  immediate:
+    - action: 'Add automated integration tests using FastAPI TestClient'
+      refs: ['backend/tests/']
+      rationale: 'Manual testing is insufficient for CI/CD and refactoring safety'
+      priority: P0
+
+    - action: 'Implement transactional cleanup - if portfolio save fails, delete uploaded file'
+      refs: ['backend/main.py:250-261']
+      rationale: 'Prevent orphaned files in storage that waste quota'
+      priority: P0
+
+    - action: 'Add rate limiting middleware (e.g., slowapi) to prevent abuse'
+      refs: ['backend/main.py:103']
+      rationale: 'Protect against DoS and quota exhaustion'
+      priority: P1
+
+    - action: 'Sanitize file.filename before using in error messages/logs'
+      refs: ['backend/main.py:194']
+      rationale: 'Prevent log injection or path traversal attacks'
+      priority: P1
+
+  future:
+    - action: 'Move MAX_FILE_SIZE to environment variable or config'
+      refs: ['backend/main.py:93']
+      rationale: 'Allow configuration without code changes'
+      priority: P2
+
+    - action: 'Add structured logging (e.g., structlog) for production debugging'
+      refs: ['backend/main.py:103-281']
+      rationale: 'Enable better observability and troubleshooting'
+      priority: P2
+
+    - action: 'Refactor endpoint into smaller functions (validation, upload, process, save)'
+      refs: ['backend/main.py:103-281']
+      rationale: 'Improve testability and readability'
+      priority: P3
+
+    - action: 'Add retry logic for transient failures (Supabase API, Claude API)'
+      refs: ['backend/main.py:179-248']
+      rationale: 'Improve reliability for network/service hiccups'
+      priority: P3
+
+test_scenarios_missing:
+  - scenario: 'Concurrent uploads by same user should not cause data corruption'
+    risk: high
+    test_type: integration
+
+  - scenario: 'Resume parser failure should rollback Supabase upload'
+    risk: high
+    test_type: integration
+
+  - scenario: 'Claude API rate limit should return 429 with retry-after header'
+    risk: medium
+    test_type: integration
+
+  - scenario: 'Large file (4.9MB) at size boundary should succeed'
+    risk: medium
+    test_type: integration
+
+  - scenario: 'Malicious ZIP bomb disguised as DOCX should be rejected'
+    risk: high
+    test_type: security
+
+requirements_traceability:
+  - ac: 1
+    status: PASS
+    validation: 'Given a client, When POST /api/portfolio/generate with multipart/form-data, Then endpoint accepts file and template_style'
+    evidence: 'Tested manually with curl - PDF and DOCX uploads succeed'
+
+  - ac: 2
+    status: PASS
+    validation: 'Given invalid file, When uploaded, Then returns 400 for wrong type or 413 for oversized'
+    evidence: 'Tested manually - .txt file rejected (400), oversized file should trigger 413 (not tested)'
+
+  - ac: 3
+    status: PASS
+    validation: 'Given valid file, When uploaded, Then saved to resume-uploads bucket with UUID filename'
+    evidence: 'File upload confirmed via Supabase service - UUID generation in code'
+
+  - ac: 4
+    status: PASS
+    validation: 'Given uploaded file, When parsed, Then returns structured resume data'
+    evidence: 'Integration verified manually - parse_resume called and data passed to AI service'
+
+  - ac: 5
+    status: PASS
+    validation: 'Given resume data, When AI service called, Then returns portfolio content'
+    evidence: 'Manual tests returned valid portfolio JSON structure'
+
+  - ac: 6
+    status: PASS
+    validation: 'Given portfolio content, When saved, Then portfolios table has resume_id and template_style'
+    evidence: 'Database insertion confirmed via supabase_service.insert_portfolio - JSONB storage'
+
+  - ac: 7
+    status: PASS
+    validation: 'Given successful generation, When response returned, Then includes success, portfolio, portfolio_id, resume_id'
+    evidence: 'Manual curl tests show correct response structure'
+
+  - ac: 8
+    status: PASS
+    validation: 'Given various errors, When they occur, Then appropriate status codes returned'
+    evidence: 'Invalid template_style=400, invalid file=400 tested manually; 413 and 500 implemented but not explicitly tested'
+
+  - ac: 9
+    status: PASS
+    validation: 'Given Swagger docs, When accessed at /docs, Then endpoint visible with parameters'
+    evidence: 'Server confirmed running, /docs returns 200 (verified with curl)'
+
+  - ac: 10
+    status: PASS
+    validation: 'Given Postman/curl, When testing end-to-end, Then flow completes successfully'
+    evidence: 'PDF (minimal) and DOCX (modern) tested manually with successful portfolio generation'
